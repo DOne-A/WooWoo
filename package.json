@@ -1,0 +1,10 @@
+{
+  "name": "natal-moon-wheel",
+  "version": "1.0.0",
+  "description": "Printable birth chart and moon calendar, with an affirmation for every day of the year. Runs in the browser.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test tests/all.test.mjs", "start": "python3 -m http.server 8000" },
+  "engines": { "node": ">=20" }
+}

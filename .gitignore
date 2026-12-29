@@ -1,0 +1,4 @@
+# Never commit anyone's birth details
+*.profile.json
+node_modules/
+.DS_Store

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Natal Moon Wheel</title>
+<meta name="description" content="Make a printable birth chart and moon calendar, with an affirmation for every day of the year. Your details stay on your device.">
+<meta name="claude:search" content="A tool for making your own printable astrology birth chart with a circular moon calendar for the year, and a daily affirmation based on the chart. A person enters a birth date, time and place, picks colours and any print size, and downloads a PDF. White, black and gold with serif lettering. Also called a natal chart maker or lunar wheel calendar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="src/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header><b>Natal Moon Wheel</b><nav aria-label="Pages"><button data-tab="today">Today</button><button data-tab="poster">Poster</button><button data-tab="setup">Set up</button></nav></header>
+<p id="sample" hidden>This is a sample chart. <button data-tab="setup" class="link">Enter your own details</button></p>
+<main id="loading"><p>Working out the sky. This takes a few seconds the first time.</p></main>
+
+<main id="today" hidden>
+  <section class="day">
+    <svg id="wheel" viewBox="-150 -150 300 300" role="img" aria-label="Year wheel, 1 January at the top. Tap a day to read it."></svg>
+    <div>
+      <p id="when"></p><h1 id="words" aria-live="polite"></h1>
+      <p id="key" hidden></p><ul id="why" class="rows"></ul>
+      <div class="buttons"><button id="prev">Previous</button><button id="now" class="go">Today</button><button id="next">Next</button><button id="say">Read aloud</button><button id="copy">Copy</button><button id="fav" aria-pressed="false">Save as favourite</button><input id="pick" type="date" aria-label="Go to a date"></div>
+      <p id="note" role="status"></p>
+    </div>
+  </section>
+  <section id="arcbox"><h2>How your year builds</h2><ol id="arc"></ol></section>
+  <section><div class="head"><h2>Read a whole month</h2><select id="month" aria-label="Month"></select></div><ol id="list" class="rows"></ol></section>
+  <section><h2>Take it with you</h2><p>Add all of them to your calendar, with a reminder each day at your chosen time.</p><div class="buttons"><button id="ics" class="go">Download calendar file</button><button id="csv">Download as a spreadsheet</button></div></section>
+</main>
+
+<main id="poster" hidden>
+  <section class="make">
+    <div id="preview" aria-label="Poster preview"></div>
+    <form id="pform">
+      <h1>Your poster</h1>
+      <fieldset><legend>What to print</legend><label class="pick"><input type="radio" name="layout" value="full">Birth chart and year calendar</label><label class="pick"><input type="radio" name="layout" value="chart">Birth chart only</label></fieldset>
+      <div class="two"><label>Size<select id="size"></select></label><label>Colours<select id="palette"></select></label></div>
+      <div class="three" id="custom"><label>Width<input id="cw" type="number" min="1" step="any" inputmode="decimal"></label><label>Height<input id="ch" type="number" min="1" step="any" inputmode="decimal"></label><label>Unit<select id="cu"><option>mm</option><option>cm</option><option>in</option></select></label></div>
+      <p id="fit" class="small"></p>
+      <label>Title<input id="ptitle" maxlength="80" placeholder="Leave blank for the standard title"></label>
+      <label class="pick"><input type="checkbox" id="useaccent">Use my own accent colour <input type="color" id="accent" aria-label="Accent colour"></label>
+      <fieldset id="shows"><legend>Show</legend></fieldset>
+      <label id="kcl">Key dates<select id="keycount"><option value="16">16</option><option value="12">12</option><option value="8">8</option><option value="0">None</option></select></label>
+      <h2>Print or download</h2>
+      <label>For a home printer<select id="tile"><option value="">One page at full size</option><option value="a4">Split over A4 pages</option><option value="letter">Split over US Letter pages</option></select></label>
+      <label class="pick"><input type="checkbox" id="bleed">Add 3 mm bleed for a print shop</label>
+      <div class="buttons"><button type="button" id="pdf" class="go">Download PDF</button><button type="button" id="print">Print</button><button type="button" id="svg">SVG</button><button type="button" id="png">PNG</button></div>
+      <p id="pnote" role="status"></p>
+    </form>
+  </section>
+  <section id="keybox"><h2>Edit your key dates</h2><p>Change any note to suit you. Short notes print larger.</p><div id="keys"></div></section>
+</main>
+
+<main id="setup" hidden>
+  <form id="form" autocomplete="off">
+    <h1>Make it yours</h1>
+    <p>Everything is worked out on this device. Your birth details are never sent anywhere.</p>
+    <label>Name for the poster (optional)<input id="name" maxlength="60"></label>
+    <div class="two"><label>Date of birth<input id="date" type="date" min="1800-01-01" max="2199-12-31" required></label><label>Time of birth<input id="time" type="time"></label></div>
+    <label class="pick"><input type="checkbox" id="notime">I don't know my birth time</label>
+    <p class="small">A few minutes can change the houses. Use a birth certificate or hospital record if you can.</p>
+    <label>Birth place<input id="bcity" role="combobox" aria-expanded="false" aria-controls="bcity-list" placeholder="Start typing a town or city"></label><ul id="bcity-list" class="choices" role="listbox" hidden></ul>
+    <label class="pick"><input type="checkbox" id="same">I still live there</label>
+    <div id="homebox"><label>Where you live now<input id="hcity" role="combobox" aria-expanded="false" aria-controls="hcity-list" placeholder="Start typing a town or city"></label><ul id="hcity-list" class="choices" role="listbox" hidden></ul></div>
+    <details><summary>My place isn't listed</summary><p class="small">Pick the nearest town, then fix the numbers here if you know them.</p>
+      <div class="three"><label>Birth latitude<input id="blat" type="number" step="any" min="-90" max="90"></label><label>Birth longitude<input id="blon" type="number" step="any" min="-180" max="180"></label><label>Birth time zone<input id="btz" list="zones"></label></div>
+      <div class="three"><label>Home latitude<input id="hlat" type="number" step="any" min="-90" max="90"></label><label>Home longitude<input id="hlon" type="number" step="any" min="-180" max="180"></label><label>Home time zone<input id="htz" list="zones"></label></div><datalist id="zones"></datalist></details>
+    <div class="two"><label>Year<input id="year" type="number" min="1900" max="2199" required></label><label>House system<select id="houses"><option value="placidus">Placidus</option><option value="whole">Whole Sign</option><option value="equal">Equal</option></select></label></div>
+    <details><summary>Aspect orbs</summary><p class="small">How many degrees from exact still counts.</p><div class="three" id="orbs"></div></details>
+    <h2>Daily affirmations</h2>
+    <fieldset id="focus"><legend>What do you want more of?</legend></fieldset>
+    <label>Reminder time<input id="dtime" type="time"></label>
+    <label>Your own affirmations, one per line (optional)<textarea id="own" rows="4"></textarea></label>
+    <label>Use my own<select id="ownmode"><option value="mix">Mixed in, every third day</option><option value="only">Only mine</option><option value="off">Not now</option></select></label>
+    <label class="pick"><input type="checkbox" id="remember">Remember my details on this device</label>
+    <p id="err" role="alert"></p>
+    <div class="buttons"><button class="go" id="save">Make my chart</button><button type="button" id="export">Save settings file</button><button type="button" id="import">Open settings file</button><button type="button" id="clear">Clear everything</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  </form>
+  <section><h2>Check your placements</h2><p id="warn"></p><p>Compare these with another chart site before you print.</p><div class="scroll"><table id="table"></table></div></section>
+</main>
+<footer>Traditional meanings, for reflection only. Nothing here predicts events or gives financial, health or legal advice. <a href="https://www.geonames.org/">Place data from GeoNames</a> (CC BY 4.0).</footer>
+<div id="printarea" aria-hidden="true"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
